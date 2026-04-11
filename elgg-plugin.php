@@ -4,10 +4,8 @@ require_once __DIR__ . "/lib/functions.php";
 return [
 	'plugin' => [
 		'name' => 'Facebook Login',
-		'version' => '6.0',
-		'dependencies' => [],
+		'version' => '7.0',
 	],
-	'bootstrap' => FacebookLogin::class,
 	'views' => [
 		'default' => [
 			'fb/' => __DIR__ . '/graphics',
@@ -35,6 +33,21 @@ return [
 				\Elgg\Router\Middleware\Gatekeeper::class,
 			],
 			'detect_page_owner' => true,
+		],
+	],
+	'events' => [
+		'register' => [
+			'menu:page' => [
+				'\FacebookLogin\Menu\Page::register' => [],
+			],
+		],
+	],
+	'view_extensions' => [
+		'core/account/login_box' => [
+			'facebook_login/login_btn' => [],
+		],
+		'login/sidebar/login' => [
+			'facebook_login/login_btn' => [],
 		],
 	],
 ];

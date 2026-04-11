@@ -5,12 +5,12 @@
 $cncl_url = elgg_get_login_url();
 
 if (!facebook_login_allow_sign_on_with_facebook()) {
-	elgg_register_error_message(elgg_echo('Facebook registration is disabled'));
+	elgg_register_error_message(elgg_echo('facebook_login:login:disabled'));
 	header("Location: {$cncl_url}");
 	die();
 }
 if (elgg_is_logged_in()) {
-	elgg_register_error_message(elgg_echo('Please logout and then login using facebook'));
+	elgg_register_error_message(elgg_echo('facebook_login:accountlink:error'));
 	header("Location: {$cncl_url}");
 	die();
 }

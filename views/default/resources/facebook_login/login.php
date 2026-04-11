@@ -3,12 +3,12 @@
 $cncl_url = elgg_get_login_url();
 
 if (!facebook_login_allow_sign_on_with_facebook()) {
-	elgg_register_error_message(elgg_echo('Facebook registration is disabled'));
+	elgg_register_error_message(elgg_echo('facebook_login:login:disabled'));
 	header("Location: {$cncl_url}");
 	die();
 }
 if (elgg_is_logged_in()) {
-	elgg_register_error_message(elgg_echo('Please logout and then login using facebook'));
+	elgg_register_error_message(elgg_echo('facebook_login:accountlink:error'));
 	header("Location: {$cncl_url}");
 	die();
 }
@@ -38,7 +38,7 @@ if ($error_reason == "user_denied") {
 
 $code = get_input('code', null);
 if($code == null) {
-	elgg_register_error_message("Authorization not found");
+	elgg_register_error_message(elgg_echo('facebook_login:api:noauthcode'));
 	header("Location: {$cncl_url}");
 	die();
 }
@@ -72,14 +72,14 @@ curl_close($curl);
 
 // If file_get_contents failed and did not got any response
 if ($code_exchange === false) {
-	elgg_register_error_message("There was an error with the login. Please try again");
+	elgg_register_error_message(elgg_echo('facebook_login:api:loginerror'));
 	header("Location: {$cncl_url}");
 	die();
 }
 
 $code_exchange = json_decode($code_exchange, true);
 if(!array_key_exists('access_token', $code_exchange)) {
-	elgg_register_error_message("No access token found. Please try again");
+	elgg_register_error_message(elgg_echo('facebook_login:api:notoken'));
 	header("Location: {$cncl_url}");
 	die();
 }
@@ -91,7 +91,7 @@ $perm_data = file_get_contents($url);
 
 // If file_get_contents failed and did not got any response
 if ($perm_data === false) {
-	elgg_register_error_message("There was an error with the permissions. Please try again");
+	elgg_register_error_message(elgg_echo('facebook_login:api:permissionerror'));
 	header("Location: {$cncl_url}");
 	die();
 }
@@ -109,7 +109,7 @@ $user_data = file_get_contents($url);
 
 // If file_get_contents failed and did not got any response
 if ($user_data === false) {
-	elgg_register_error_message("No user data returned from facebook");
+	elgg_register_error_message(elgg_echo('facebook_login:api:nodata'));
 	header("Location: {$cncl_url}");
 	die();
 }
@@ -118,7 +118,7 @@ $user_data = json_decode($user_data, true);
 
 if (!isset($user_data['email'])) {
 	elgg_log("Email address not available. Data from FB: " . print_r($user_data, true), \Psr\Log\LogLevel::NOTICE);
-	elgg_register_error_message("Facebook did not return an email address. Please ensure your account has a verified email and has granted permission.");
+	elgg_register_error_message(elgg_echo('facebook_login:api:noemail'));
 	header("Location: {$cncl_url}");
 	die();
 }
@@ -132,7 +132,7 @@ $user = elgg_get_user_by_email($email);
 if (!$user instanceof \ElggUser) {
 	// Check new registration allowed
 	if (!facebook_login_allow_new_users_with_facebook()) {
-		elgg_register_error_message(elgg_echo('registerdisabled'));
+		elgg_register_error_message(elgg_echo('facebook_login:login:disabled'));
 		header("Location: {$cncl_url}");
 		die();
 	}
@@ -161,7 +161,9 @@ if (!$user instanceof \ElggUser) {
 		header("Location: {$cncl_url}");
 		die();
 	} else {
-		// fb_login_send_user_password_mail($email, $fbname, $username, $password);
+		$user->notify('useradd', $user, [
+			'password' => $password,
+		]);
 	}
 }
 
